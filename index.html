@@ -5208,6 +5208,62 @@ function addGlow(parent,x,y,z,scale,color,opacity){
   const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:color,
     transparent:true,opacity:opacity,blending:THREE.AdditiveBlending,depthWrite:false}));
   sp.position.set(x,y,z);sp.scale.set(scale,scale,1);parent.add(sp);return sp;}
+/* 精神病患前方紅光（第五人格 red stain）：地面扇形紅暈，貼圖頂部係獵人腳下，
+   向前張開並漸淡；加一盞無陰影紅色聚光，令前方牆身/角色都染到紅光 */
+const redStainTex=(()=>{const c=document.createElement("canvas");c.width=c.height=256;
+  const g=c.getContext("2d");
+  /* 拉長橢圓紅暈（貼圖頂部係獵人腳下，向下係前方）：四邊全漸淡，冇硬邊 */
+  g.save();g.translate(128,132);g.scale(0.6,1);
+  const fan=g.createRadialGradient(0,-34,8,0,0,128);
+  fan.addColorStop(0,"rgba(255,56,40,.95)");
+  fan.addColorStop(0.34,"rgba(238,30,24,.66)");
+  fan.addColorStop(0.62,"rgba(205,18,20,.34)");
+  fan.addColorStop(0.85,"rgba(165,10,16,.12)");
+  fan.addColorStop(1,"rgba(140,0,10,0)");
+  g.fillStyle=fan;g.beginPath();g.arc(0,0,128,0,Math.PI*2);g.fill();g.restore();
+  /* 腳下最光嘅核心，令方向一眼睇得出 */
+  const core=g.createRadialGradient(128,34,2,128,34,72);
+  core.addColorStop(0,"rgba(255,80,58,.9)");
+  core.addColorStop(0.5,"rgba(240,36,26,.42)");
+  core.addColorStop(1,"rgba(200,16,18,0)");
+  g.fillStyle=core;g.fillRect(0,0,256,256);
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t;})();
+const redStain=new THREE.Group();redStain.visible=false;scene.add(redStain);
+const redStainMesh=new THREE.Mesh(new THREE.PlaneGeometry(8.6,8.8),
+  new THREE.MeshBasicMaterial({map:redStainTex,transparent:true,opacity:0.62,
+    blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));
+redStainMesh.rotation.x=-Math.PI/2;          /* 貼圖頂部（獵人腳下）朝向獵人 */
+redStainMesh.position.set(0,0.045,3.55);     /* 扇形向前伸出約 8 米 */
+redStainMesh.renderOrder=3;redStain.add(redStainMesh);
+const redStainCore=new THREE.Mesh(new THREE.CircleGeometry(1.55,28),
+  new THREE.MeshBasicMaterial({map:glowTex,color:0xff2a1e,transparent:true,opacity:0.34,
+    blending:THREE.AdditiveBlending,depthWrite:false}));
+redStainCore.rotation.x=-Math.PI/2;redStainCore.position.set(0,0.05,0.55);
+redStainCore.renderOrder=3;redStain.add(redStainCore);
+const redSpot=new THREE.SpotLight(0xff2418,0,15,0.62,1,1.35);
+redSpot.position.set(0,2.6,0);scene.add(redSpot);scene.add(redSpot.target);
+function updateRedStain(){
+  const h=(typeof G!=="undefined")?G.hunter:null;
+  const show=!!h&&(G.phase==="playing"||G.phase==="announce")&&h.state!=="dead";
+  redStain.visible=show;redSpot.visible=show;
+  if(!show){redSpot.intensity=0;return;}
+  const fx=Math.sin(h.heading),fz=Math.cos(h.heading);
+  redStain.position.set(h.x,0,h.z);
+  redStain.rotation.y=h.heading;             /* 即時跟獵人面向轉 */
+  /* 心跳恐懼半徑內（求生者玩家近獵人）紅光跟心跳脈動，遠就平穩微光 */
+  let pulse=0.86+0.14*Math.sin(G.time*2.6);
+  if(G.player&&G.player.side==="survivor"){
+    const d=dist(G.player,h),fear=clamp(1-(d-4)/13,0,1);
+    if(fear>0)pulse=0.78+fear*(0.34+0.3*Math.sin(G.time*(4.5+fear*6)));
+  }
+  const dim=h.stunT>0?0.45:1;               /* 獵人暈眩時紅光變暗 */
+  redStainMesh.material.opacity=0.62*pulse*dim;
+  redStainCore.material.opacity=0.34*pulse*dim;
+  const sc=1+0.045*Math.sin(G.time*2.6);redStain.scale.set(sc,1,sc);
+  redSpot.position.set(h.x+fx*0.4,2.7,h.z+fz*0.4);
+  redSpot.target.position.set(h.x+fx*6.4,0,h.z+fz*6.4);
+  redSpot.intensity=26*pulse*dim;
+}
 const floorTex=canvasTex(512,512,(g,w,h)=>{
   for(let y=0;y<4;y++)for(let x=0;x<4;x++){
     const dark=(x+y)%2;g.fillStyle=dark?"#3f454e":"#596068";g.fillRect(x*128,y*128,128,128);
@@ -6591,7 +6647,8 @@ function makeEntity(def,side,x,z,isPlayer){
     ai:{mode:"idle",path:null,pathI:0,repathT:0,target:null,gen:null,gate:null,
         lastWindow:null,windowCd:0,palletCd:0,thinkT:rand(0,0.3),fleeTarget:null,
         lastPos:{x,z},stuckT:0,stuckLevel:0,recoveries:0,patrolI:0,waitT:0,
-        vaultT:0,vaultFrom:null,vaultTo:null,recentTargets:[],decideT:0},
+        vaultT:0,vaultFrom:null,vaultTo:null,vaultKind:null,palletVaultCd:0,
+        recentTargets:[],decideT:0},
     animT:rand(0,10),dogPhase:rand(0,10),dead:false,
   };
   return e;
@@ -6905,12 +6962,9 @@ function dropCarried(h,stun){
   resolveCollisions(s,0.42);
   if(stun){
     /* 掙扎成功：受傷但企得起身跑，短暫踉蹌後即刻逃走，唔會跪下倒地 */
-    s.state="injured";s.hp=Math.max(1,s.hp);s.struggle=0;
-    s.stumbleT=0.5;s.invulnT=Math.max(s.invulnT,1.6);s.boostT=Math.max(s.boostT,1.4);
-    s.ai.mode="flee";s.ai.path=null;s.ai.thinkT=0;
+    s.struggle=0;standUpInjured(s,1.6,1.4);
     h.stunT=Math.max(h.stunT,2.4);
     if(s.isPlayer)announce("掙扎脫身！","受傷狀態，快啲跑！",1.8);
-    updateHealthHud();
   }else{
     s.state="downed";s.bleedT=Math.max(s.bleedT,45);
   }
@@ -6926,11 +6980,20 @@ function hookSurvivor(h,hook){
   announce(s.def.name+" 被吊上上吊架！",s.isPlayer?"等隊友救援，或按 R 自救一次":"快去救人！",2.6);
   return true;
 }
+/* 所有救援結果統一：受傷狀態、企直落地、短暫踉蹌後即刻跑得，
+   唔會停留跪下/爬行姿勢（狀態、高度、頻道、AI 模式全部重置） */
+function standUpInjured(s,invuln,boost){
+  cancelChannel(s);
+  s.state="injured";s.hp=Math.max(1,s.hp);s.y=0;
+  s.stumbleT=0.45;s.invulnT=Math.max(s.invulnT||0,invuln||1.6);
+  s.boostT=Math.max(s.boostT||0,boost||1.4);
+  s.ai.mode="flee";s.ai.path=null;s.ai.thinkT=0;s.ai.vaultT=0;s.ai.vaultKind=null;
+  refreshTeamHud();updateHealthHud();
+}
 function rescueSurvivor(s,by){
   if(s.state!=="hooked")return false;
   if(s.hook)s.hook.occupiedBy=null;
-  s.hook=null;s.state="injured";s.hp=Math.max(1,s.hp);s.invulnT=2.2;s.boostT=1.8;
-  s.stumbleT=0.5;s.ai.mode="flee";s.ai.path=null;s.ai.thinkT=0;
+  s.hook=null;standUpInjured(s,2.2,1.8);
   s.x+=Math.sin(s.heading)*1.2;s.z+=Math.cos(s.heading)*1.2;resolveCollisions(s,0.42);
   G.stats.totalRescues++;if(by&&by.isPlayer)G.stats.rescues++;
   AudioSys.rescue();refreshTeamHud();updateHealthHud();
@@ -7001,14 +7064,23 @@ function vaultDestination(e,win){
     return{x:clamp(e.x,win.x-0.75,win.x+0.75),z:win.z-side*1.65,fromSide:side};
   }
 }
-function startVault(e,win){
+/* 已放低木板旁邊可唔可以翻：要企喺板嘅側邊（唔係板尾），先翻得過去 */
+function palletVaultable(e,p){
+  if(!p||p.state!=="down")return false;
+  const dx=Math.abs(e.x-p.x),dz=Math.abs(e.z-p.z);
+  return p.axis==="x"?(dx<2.35&&dz<1.9):(dz<2.35&&dx<1.9);
+}
+function startVault(e,win,kind){
   if(e.ai.vaultT>0||e.state==="downed"||e.state==="carried"||e.state==="hooked")return false;
+  if(kind==="pallet"&&e.side!=="survivor")return false;  /* 獵人唔可以翻板，要破板 */
   const dest=vaultDestination(e,win);
   e.ai.vaultFrom={x:e.x,z:e.z};e.ai.vaultTo={x:dest.x,z:dest.z};
-  e.ai.vaultDur=e.side==="hunter"?0.85:0.55;e.ai.vaultT=e.ai.vaultDur;
+  e.ai.vaultKind=kind||"window";
+  e.ai.vaultDur=e.side==="hunter"?0.85:(kind==="pallet"?0.5:0.55);
+  e.ai.vaultT=e.ai.vaultDur;
   e.ai.lastWindow=win;
-  /* AI 翻窗冷卻：翻完 16 秒內唔會再翻同一道窗，杜絕來回翻牆 */
-  if(!e.isPlayer)e.ai.windowCd=16;
+  /* AI 翻越冷卻：翻完唔會即刻翻返轉頭，杜絕來回翻牆/翻板 */
+  if(!e.isPlayer){if(kind==="pallet")e.ai.palletVaultCd=7;else e.ai.windowCd=16;}
   cancelChannel(e);e.ai.path=null;
   e.heading=Math.atan2(dest.x-e.x,dest.z-e.z);
   AudioSys.vault();
@@ -7020,9 +7092,10 @@ function updateVault(e,dt){
   const t=clamp(1-ai.vaultT/ai.vaultDur,0,1);
   e.x=lerp(ai.vaultFrom.x,ai.vaultTo.x,t);
   e.z=lerp(ai.vaultFrom.z,ai.vaultTo.z,t);
-  e.y=Math.sin(t*Math.PI)*0.95;
+  e.y=Math.sin(t*Math.PI)*(ai.vaultKind==="pallet"?0.68:0.95);
   e.speedNow=3;
-  if(ai.vaultT<=0){e.y=0;e.x=ai.vaultTo.x;e.z=ai.vaultTo.z;resolveCollisions(e,0.42);
+  if(ai.vaultT<=0){e.y=0;e.x=ai.vaultTo.x;e.z=ai.vaultTo.z;ai.vaultKind=null;
+    resolveCollisions(e,0.42);
     ai.lastPos.x=e.x;ai.lastPos.z=e.z;ai.stuckT=0;}
   return true;
 }
@@ -7083,9 +7156,11 @@ function useSkill(e){
     case "doctor":{
       const target=G.survivors.filter(s=>s!==e&&(s.state==="injured"||s.state==="downed")&&dist(e,s)<4)
         .sort((a,b)=>dist(e,a)-dist(e,b))[0];
-      if(target){if(target.state==="downed"){target.state="injured";target.hp=1;}
-        else{target.state="healthy";target.hp=target.maxHp;}
-        target.healProgress=0;announce("醫生用針筒救起"+target.def.name,"",1.8);}
+      if(target){target.healProgress=0;
+        if(target.state==="downed")standUpInjured(target,1.8,1.5);
+        else{target.state="healthy";target.hp=target.maxHp;target.y=0;
+          target.stumbleT=0;refreshTeamHud();updateHealthHud();}
+        announce("醫生用針筒救起"+target.def.name,"",1.8);}
       else if(e.state==="injured"){e.state="healthy";e.hp=e.maxHp;
         announce("醫生用針筒治療自己","",1.8);}
       else return fail("附近冇傷者需要針筒");
@@ -7175,10 +7250,15 @@ function healChannel(e,s){
     if(dist(e,s)>3)return false;
     faceTowards(e,s.x,s.z);return true;
   },()=>{
-    s.state="healthy";s.hp=s.maxHp;s.healProgress=0;
+    const wasDowned=s.state==="downed";
+    s.healProgress=0;
+    if(wasDowned){standUpInjured(s,1.8,1.5);
+      announce(s.def.name+" 被扶起了","受傷狀態，快啲跑！",1.6);}
+    else{s.state="healthy";s.hp=s.maxHp;s.y=0;s.stumbleT=0;
+      refreshTeamHud();updateHealthHud();
+      announce(s.def.name+" 恢復健康","",1.6);}
     if(e.isPlayer)G.stats.heals++;
-    AudioSys.rescue();refreshTeamHud();updateHealthHud();
-    announce(s.def.name+" 恢復健康","",1.6);
+    AudioSys.rescue();
   });
 }
 function selfRecoverChannel(e){
@@ -7189,9 +7269,9 @@ function selfRecoverChannel(e){
     e.selfRecover=clamp(e.selfRecover+dt/dur,0,1);
     return true;
   },()=>{
-    e.state="injured";e.hp=1;e.selfRecover=0;e.boostT=1.4;
-    AudioSys.rescue();refreshTeamHud();updateHealthHud();
-    announce(e.def.name+" 自救成功！","",1.8);
+    e.selfRecover=0;e.hp=Math.max(1,e.hp);standUpInjured(e,1.6,1.4);
+    AudioSys.rescue();
+    announce(e.def.name+" 自救成功！","受傷狀態，快啲跑！",1.8);
   });
 }
 function selfRescueChannel(e){
@@ -7311,6 +7391,20 @@ function aiSurvivorThink(s){
       const p=pallets.find(p=>p.state==="up"&&dist(s,p)<2.4);
       if(p){dropPalletAction(s,p);ai.fleeTarget=chooseFleeTarget(s);
         setDestination(s,ai.fleeTarget.x,ai.fleeTarget.z,true);return;}
+    }
+    /* 翻板：已放低木板擋路就翻過去繼續跑，唔俾塊板擋死（翻完離獵人更遠先翻） */
+    if(ai.palletVaultCd<=0&&dist(s,h)>2.7&&dist(s,h)<11){
+      for(const pl of pallets){
+        if(!palletVaultable(s,pl))continue;
+        const dest=vaultDestination(s,pl);
+        const dNow=dist(s,h),dAfter=Math.hypot(dest.x-h.x,dest.z-h.z);
+        if(dAfter>dNow+0.7&&startVault(s,pl,"pallet")){
+          ai.fleeTarget={x:clamp(dest.x+(dest.x-pl.x)*4.5,-29,29),
+                         z:clamp(dest.z+(dest.z-pl.z)*4.5,-19,19)};
+          ai.recentTargets.push({x:pl.x,z:pl.z});
+          return;
+        }
+      }
     }
     /* 翻窗：冷卻好、唔係同一道窗、翻完離獵人更遠先翻 */
     if(ai.windowCd<=0&&dist(s,h)>3.2&&dist(s,h)<10.5){
@@ -7542,6 +7636,7 @@ function updateEntity(e,dt){
   e.hurtAnim=Math.max(0,e.hurtAnim-dt);
   e.ai.windowCd=Math.max(0,e.ai.windowCd-dt);
   e.ai.palletCd=Math.max(0,e.ai.palletCd-dt);
+  e.ai.palletVaultCd=Math.max(0,(e.ai.palletVaultCd||0)-dt);
   e.ai.decideT-=dt;
   if(e.pendingHit>0){e.pendingHit-=dt;if(e.pendingHit<=0)resolveHunterHit(e);}
   if(e.dogAttackT>0)e.dogAttackT-=dt;
@@ -7711,19 +7806,22 @@ function poseEntity(e,dt){
   if(e.carrying){m.armR.sh.rotation.set(2.62,0,-0.18);m.armR.el.rotation.x=0.66;}
   /* 受傷跑：左手捂住傷口、身體微傾、跛行起伏 */
   if(e.state==="injured"&&e.side==="survivor"&&!e.channel&&e.ai.vaultT<=0){
-    torso.rotation.x-=0.13;m.headG.rotation.x-=0.12;
+    torso.rotation.x-=0.09;m.headG.rotation.x-=0.1;
     torso.rotation.z+=Math.sin(t)*0.055*moving;
     torso.position.y+=Math.sin(t*2)*0.018*moving-0.02;
     m.armL.sh.rotation.set(0.52,0,0.62);m.armL.el.rotation.x=1.28;
   }
-  /* 掙扎/救援落地踉蹌（約 0.5 秒，之後正常跑） */
-  if(e.stumbleT>0&&e.state!=="carried"&&e.state!=="hooked"){
-    const sp=Math.sin((1-e.stumbleT/0.5)*Math.PI);
-    torso.rotation.x-=sp*0.38;torso.position.y-=sp*0.09;
-    m.armL.sh.rotation.set(0.4+sp*0.9,0,0.14+sp*0.85);
-    m.armR.sh.rotation.set(0.4+sp*0.9,0,-0.14-sp*0.85);
-    m.armL.el.rotation.x=0.5;m.armR.el.rotation.x=0.5;
-    m.headG.rotation.x-=sp*0.2;
+  /* 掙扎/救援落地踉蹌（約 0.45 秒）：企直落地踏前一步平衡，
+     軀幹只微傾、雙腳企地，唔跪唔爬，之後即刻正常跑 */
+  if(e.stumbleT>0&&e.state!=="carried"&&e.state!=="hooked"&&e.state!=="downed"){
+    const sp=Math.sin(clamp(1-e.stumbleT/0.45,0,1)*Math.PI);
+    torso.rotation.x-=sp*0.14;torso.position.y-=sp*0.025;
+    m.legL.hip.rotation.x=sp*0.55;m.legL.knee.rotation.x=-sp*0.32;
+    m.legR.hip.rotation.x=-sp*0.42;m.legR.knee.rotation.x=-sp*0.18;
+    m.armL.sh.rotation.set(0.35+sp*0.55,0,0.14+sp*0.7);
+    m.armR.sh.rotation.set(0.35+sp*0.55,0,-0.14-sp*0.7);
+    m.armL.el.rotation.x=0.45;m.armR.el.rotation.x=0.45;
+    m.headG.rotation.x-=sp*0.08;
   }
   if(e.stunT>0){torso.rotation.z=Math.sin(G.time*9+e.id)*0.13;
     m.headG.rotation.z=Math.sin(G.time*7)*0.22;}
@@ -7763,13 +7861,23 @@ function poseEntity(e,dt){
     m.armL.el.rotation.x=0.2;m.armR.el.rotation.x=0.2;
   }
   if(e.ai.vaultT>0){
-    /* 翻窗：身體前傾，一腳跨過窗台，雙手撐窗框 */
-    body.rotation.x=-0.52;
-    m.legL.hip.rotation.x=1.45;m.legL.knee.rotation.x=-1.05;
-    m.legR.hip.rotation.x=-0.55;m.legR.knee.rotation.x=-0.5;
-    m.armL.sh.rotation.set(1.3,0,0.42);m.armR.sh.rotation.set(1.3,0,-0.42);
-    m.armL.el.rotation.x=0.35;m.armR.el.rotation.x=0.35;
-    m.headG.rotation.x=0.18;
+    if(e.ai.vaultKind==="pallet"){
+      /* 翻板：雙手向下撐住木板，雙腳一前一後跨過，落地繼續跑 */
+      body.rotation.x=-0.4;
+      m.legL.hip.rotation.x=1.25;m.legL.knee.rotation.x=-1.35;
+      m.legR.hip.rotation.x=-0.75;m.legR.knee.rotation.x=-0.9;
+      m.armL.sh.rotation.set(0.92,0,0.3);m.armR.sh.rotation.set(0.92,0,-0.3);
+      m.armL.el.rotation.x=0.18;m.armR.el.rotation.x=0.18;
+      m.headG.rotation.x=0.22;
+    }else{
+      /* 翻窗：身體前傾，一腳跨過窗台，雙手撐窗框 */
+      body.rotation.x=-0.52;
+      m.legL.hip.rotation.x=1.45;m.legL.knee.rotation.x=-1.05;
+      m.legR.hip.rotation.x=-0.55;m.legR.knee.rotation.x=-0.5;
+      m.armL.sh.rotation.set(1.3,0,0.42);m.armR.sh.rotation.set(1.3,0,-0.42);
+      m.armL.el.rotation.x=0.35;m.armR.el.rotation.x=0.35;
+      m.headG.rotation.x=0.18;
+    }
   }
   /* 次級動畫：頭髮/衣擺/圍裙跟隨身體擺動 */
   if(m.sway)for(let i=0;i<m.sway.length;i++){const sw=m.sway[i];
@@ -7881,18 +7989,28 @@ function findContextAction(p){
 }
 function findVaultAction(p){
   if(!p||p.state==="downed"||p.state==="carried"||p.state==="hooked"||p.locker)return null;
+  const options=[];
   if(p.side==="survivor"){
-    const pallet=pallets.find(pl=>pl.state==="up"&&dist(p,pl)<2.6);
-    if(pallet)return{label:"放低木板",run:()=>dropPalletAction(p,pallet)};
+    /* 未放低：放板；已放低：翻過木板（同第五人格一樣） */
+    pallets.forEach(pl=>{
+      if(pl.state==="up"&&dist(p,pl)<2.6)
+        options.push({d:dist(p,pl),label:"放低木板",
+          run:()=>dropPalletAction(p,pl)});
+      else if(palletVaultable(p,pl))
+        options.push({d:dist(p,pl),label:"翻過木板",
+          run:()=>startVault(p,pl,"pallet")});
+    });
   }
-  const win=windowsList.filter(w=>dist(p,w)<2.7)
-    .sort((a,b)=>dist(p,a)-dist(p,b))[0];
-  if(win)return{label:"翻窗",run:()=>startVault(p,win)};
+  windowsList.forEach(w=>{
+    if(dist(p,w)<2.7)options.push({d:dist(p,w),label:"翻窗",
+      run:()=>startVault(p,w,"window")});});
   if(p.side==="hunter"){
     const pallet=pallets.find(pl=>pl.state==="down"&&dist(p,pl)<2.6);
-    if(pallet)return{label:"破壞木板",run:()=>{if(!p.channel)breakPalletChannel(p,pallet);}};
+    if(pallet)options.push({d:dist(p,pallet),label:"破壞木板",
+      run:()=>{if(!p.channel)breakPalletChannel(p,pallet);}});
   }
-  return null;
+  options.sort((a,b)=>a.d-b.d);
+  return options[0]||null;
 }
 function updatePlayer(dt){
   const p=G.player;if(!p)return;
@@ -7913,6 +8031,14 @@ function updatePlayer(dt){
   if(p.channel)promptText="";
   else if(ctx&&ctx.kind!=="attack")promptText=(ctx.hold?"按住 ":"")+"互動："+ctx.label;
   if(vaultAct&&!p.channel)promptText+=(promptText?"　":"")+"翻越："+vaultAct.label;
+  /* 手機翻越掣：未放板顯示「放板」，已放低顯示「翻越」，獵人顯示「破板」 */
+  const vb=$("btnVault"),vbLabel=!vaultAct?"翻越|板 / 窗":
+    vaultAct.label==="放低木板"?"放板|木板":
+    vaultAct.label==="翻過木板"?"翻越|木板":
+    vaultAct.label==="破壞木板"?"破板|木板":"翻越|窗";
+  if(vb.dataset.label!==vbLabel){vb.dataset.label=vbLabel;
+    const parts=vbLabel.split("|");
+    vb.innerHTML=parts[0]+"<small>"+parts[1]+"</small>";}
   if(p.side==="hunter"&&!p.carrying&&!p.channel&&!promptText)promptText="互動：攻擊";
   prompt.textContent=promptText;
   prompt.classList.toggle("hidden",!promptText);
@@ -8050,6 +8176,7 @@ function updateHeartbeat(dt){
    ================================================================ */
 function updateWorld(dt){
   const t=G.time;
+  updateRedStain();
   flickerLamps.forEach(l=>{
     let v=l.base;
     if(l.flicker){
@@ -8332,7 +8459,7 @@ function showInfo(kind){
     body.innerHTML='<div class="info-cols">'+
       '<div class="info-box"><h3>逃生者目標</h3><ul>'+
       "<li>修好 5 台發電機其中 3 台</li><li>去西門或東門輸入密碼開門</li>"+
-      "<li>由大門逃出精神病院</li><li>放木板砸暈獵人、翻窗、躲櫃拖時間</li>"+
+      "<li>由大門逃出精神病院</li><li>放木板砸暈獵人、翻過已放低嘅木板、翻窗、躲櫃拖時間</li>"+
       "<li>隊友倒地要扶起，上吊要救援</li></ul></div>"+
       '<div class="info-box"><h3>精神病患目標</h3><ul>'+
       "<li>攻擊逃生者令佢哋倒地</li><li>抱起倒地者，吊上上吊架</li>"+
@@ -8340,11 +8467,11 @@ function showInfo(kind){
       '<div class="info-box"><h3>電腦操作</h3><ul>'+
       "<li><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 移動，滑鼠拖動視角</li>"+
       "<li><kbd>Shift</kbd> 奔跑</li><li><kbd>E</kbd> 按住互動（修機/救援/攻擊）</li>"+
-      "<li><kbd>F</kbd> 放板 / 翻窗</li><li><kbd>空白鍵</kbd> 技能</li>"+
+      "<li><kbd>F</kbd> 放板 / 翻板 / 翻窗</li><li><kbd>空白鍵</kbd> 技能</li>"+
       "<li><kbd>R</kbd> 自救</li></ul></div>"+
       '<div class="info-box"><h3>手機操作</h3><ul>'+
       "<li>打橫手機遊玩，撳全螢幕按鈕最佳</li><li>左邊搖桿移動，右邊拖動視角</li>"+
-      "<li>互動按鈕按住修機/救援</li><li>翻越按鈕放板/翻窗</li>"+
+      "<li>互動按鈕按住修機/救援</li><li>翻越按鈕放板/翻板/翻窗</li><li>獵人前方有紅光，睇紅光方向避開佢視線</li>"+
       "<li>圓形按鈕係技能，紅色代表冷卻中</li></ul></div></div>";
   }
   showScreen("infoScreen");
@@ -8520,6 +8647,97 @@ window.__ESCAPE_TEST__={
     return cases.map(c=>{const p=findPath(c[0],c[1],c[2],c[3]);
       return{from:[c[0],c[1]],to:[c[2],c[3]],ok:!!p,
         length:p?Math.round(pathLength(c[0],c[1],p)):null,points:p?p.length:0};});
+  },
+  palletTest:()=>{
+    startMatch("survivor","soldier");G.phase="playing";
+    const p=G.player,ai=G.survivors.find(s=>!s.isPlayer),h=G.hunter;
+    const pl=pallets[0];                       /* (-16,-12) axis x，門口板 */
+    /* 未放低：掣係放板 */
+    p.x=pl.x-1.6;p.z=pl.z;p.state="healthy";
+    const upLabel=(findVaultAction(p)||{}).label||null;
+    dropPalletAction(p,pl);
+    /* 已放低：掣變翻過木板，翻完去到另一邊 */
+    const downLabel=(findVaultAction(p)||{}).label||null;
+    const beforeX=p.x;
+    const va=findVaultAction(p);if(va)va.run();
+    let maxY=0;
+    for(let i=0;i<40&&p.ai.vaultT>0;i++){updateEntity(p,1/20);maxY=Math.max(maxY,p.y||0);}
+    const playerVault={upLabel,downLabel,beforeX:Math.round(beforeX*10)/10,
+      afterX:Math.round(p.x*10)/10,crossed:(beforeX-pl.x)*(p.x-pl.x)<0,
+      maxY:Math.round(maxY*100)/100,state:p.state};
+    /* AI 求生者同樣翻得過 */
+    ai.x=pl.x+1.6;ai.z=pl.z;ai.state="healthy";ai.ai.palletVaultCd=0;ai.skillCd=99;
+    h.x=pl.x+7;h.z=pl.z;h.stunT=0;
+    const aiBeforeX=ai.x;
+    aiSurvivorThink(ai);
+    for(let i=0;i<40&&ai.ai.vaultT>0;i++)updateEntity(ai,1/20);
+    const aiVault={beforeX:Math.round(aiBeforeX*10)/10,
+      afterX:Math.round(ai.x*10)/10,crossed:(aiBeforeX-pl.x)*(ai.x-pl.x)<0};
+    /* 獵人唔可以翻板：掣係破壞木板 */
+    h.x=pl.x-1.6;h.z=pl.z;
+    const hunterLabel=(findVaultAction(h)||{}).label||null;
+    const hunterCanVault=startVault(h,pl,"pallet");
+    return{playerVault,aiVault,hunterLabel,hunterCanVault,
+      palletState:pl.state};
+  },
+  rescuePathsTest:()=>{
+    startMatch("survivor","soldier");G.phase="playing";
+    const s=G.survivors[1],mate=G.survivors[2],h=G.hunter;
+    const check=(name)=>{
+      for(let i=0;i<16;i++){updateEntity(s,1/20);}   /* 0.8 秒：踉蹌已完 */
+      poseEntity(s,1/20);
+      return{name,state:s.state,hp:s.hp,stumble:Math.round((s.stumbleT||0)*100)/100,
+        speed:Math.round(baseSpeed(s)*100)/100,
+        bodyPitch:Math.round(s.model.body.rotation.x*100)/100,
+        torsoY:Math.round(s.model.torso.position.y*100)/100,
+        upright:s.state==="injured"&&Math.abs(s.model.body.rotation.x)<0.01&&
+          s.model.torso.position.y>0.8&&baseSpeed(s)>4};
+    };
+    const out=[];
+    /* 1 隊友救下上吊架 */
+    s.state="hooked";s.hook=hooks[0];hooks[0].occupiedBy=s;s.x=hooks[0].hangX;s.z=hooks[0].hangZ;
+    rescueSurvivor(s,mate);out.push(check("teammateRescueHook"));
+    /* 2 上吊自救（頻道完成） */
+    s.state="hooked";s.hook=hooks[0];hooks[0].occupiedBy=s;s.selfRescueUsed=false;
+    selfRescueChannel(s);for(let i=0;i<120&&s.channel;i++)updateChannel(s,1/20);
+    out.push(check("selfRescueHook"));
+    /* 3 隊友扶起倒地者（頻道完成） */
+    s.state="downed";s.hp=0;s.x=0;s.z=4;mate.x=1;mate.z=4;mate.state="healthy";
+    healChannel(mate,s);for(let i=0;i<200&&mate.channel;i++)updateChannel(mate,1/20);
+    out.push(check("teammateLiftDowned"));
+    /* 4 倒地自救（頻道完成） */
+    s.state="downed";s.hp=0;s.selfRecover=0;
+    selfRecoverChannel(s);for(let i=0;i<600&&s.channel;i++)updateChannel(s,1/20);
+    out.push(check("selfRecoverDowned"));
+    /* 5 掙扎下來 */
+    s.state="downed";s.hp=0;s.x=h.x+1;s.z=h.z;h.carrying=null;
+    pickupSurvivor(h,s);s.struggle=1;updateEntity(s,0.05);
+    out.push(check("struggleFree"));
+    /* 6 醫生針筒扶起倒地者 */
+    const doc=G.survivors.find(o=>o!==s&&o.def.id==="doctor")||mate;
+    doc.def=ALL_CHARS.doctor;doc.skillCd=0;doc.state="healthy";
+    G.survivors.forEach(o=>{if(o!==s&&o!==doc){o.state="healthy";o.x=-27;o.z=-18;}});
+    s.state="downed";s.hp=0;s.x=doc.x+1;s.z=doc.z;
+    useSkill(doc);out.push(check("doctorSyringeLift"));
+    return out;
+  },
+  redStainTest:()=>{
+    startMatch("survivor","soldier");G.phase="playing";
+    const h=G.hunter;h.x=0;h.z=0;h.heading=Math.PI/2;   /* 面向 +x */
+    updateRedStain();
+    const ahead={x:Math.round((h.x+Math.sin(h.heading)*6.4)*10)/10,
+      z:Math.round((h.z+Math.cos(h.heading)*6.4)*10)/10};
+    const first={visible:redStain.visible,
+      rotY:Math.round(redStain.rotation.y*100)/100,
+      opacity:Math.round(redStainMesh.material.opacity*100)/100,
+      spotIntensity:Math.round(redSpot.intensity),
+      spotTarget:{x:Math.round(redSpot.target.position.x*10)/10,
+        z:Math.round(redSpot.target.position.z*10)/10},ahead};
+    h.heading=Math.PI;updateRedStain();                 /* 轉向 +? 面向 -z? heading pi => (0,-1) */
+    first.afterTurn={rotY:Math.round(redStain.rotation.y*100)/100,
+      spotTarget:{x:Math.round(redSpot.target.position.x*10)/10,
+        z:Math.round(redSpot.target.position.z*10)/10}};
+    return first;
   },
   struggleTest:()=>{
     startMatch("survivor","soldier");G.phase="playing";
