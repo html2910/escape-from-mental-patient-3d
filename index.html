@@ -8,6 +8,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Noto+Serif+TC:wght@600;700;900&display=swap" rel="stylesheet">
 <title>逃離精神病患 3D</title>
 <style>
 :root{
@@ -216,6 +219,362 @@ h1.title{color:#f8ecd0;text-shadow:0 2px 0 #6a3410,0 0 34px rgba(255,150,50,.35)
 .marker{font-family:"Noto Serif TC","Songti TC",Georgia,serif}
 .tbtn,#skillBtn{box-shadow:0 6px 18px rgba(0,0,0,.55),inset 0 0 0 1px rgba(255,205,130,.14)}
 
+
+/* ================================================================
+   第五人格風 UI：暗黑哥德莊園 / 羊皮紙 / 金邊牌匾 / 鈕扣縫線
+   （全部自繪 CSS 元素，唔用官方素材）
+   ================================================================ */
+:root{
+  --gold:#c9a45c;--gold2:#ecd29a;--gold-dim:rgba(201,164,92,.55);
+  --parch:#e2cfa3;--parch-ink:#3a2a16;--blood:#8e1f1a;--blood2:#b33124;
+  --serif:"Cinzel","Noto Serif TC","Songti TC","PMingLiU",Georgia,serif;
+}
+button{font-family:var(--serif)}
+/* 霧氣 + 燭光氛圍 */
+.screen{background:
+  radial-gradient(ellipse 420px 300px at 8% 0%,rgba(255,166,66,.16),transparent 70%),
+  radial-gradient(ellipse 420px 300px at 96% 6%,rgba(255,150,50,.12),transparent 70%),
+  radial-gradient(ellipse at 50% 38%,rgba(24,28,42,.30),rgba(3,4,8,.82) 78%)}
+.screen:before{content:"";position:absolute;left:0;right:0;bottom:0;height:26%;pointer-events:none;
+  background:linear-gradient(180deg,transparent,rgba(190,200,215,.13) 55%,rgba(190,200,215,.22));
+  filter:blur(6px)}
+.screen>*{position:relative;z-index:1}
+
+/* ---------- 主選單：莊園大廳，左側豎排選單 ---------- */
+.menu-screen{align-items:stretch;justify-content:stretch;padding:0;
+  background:
+    linear-gradient(90deg,rgba(5,5,9,.88) 0%,rgba(5,5,9,.62) 34%,rgba(5,5,9,.08) 62%,rgba(5,5,9,.35) 100%),
+    radial-gradient(ellipse 480px 320px at 6% 0%,rgba(255,166,66,.20),transparent 70%),
+    linear-gradient(180deg,transparent 62%,rgba(3,4,8,.72))}
+.menu-layout{display:flex;justify-content:space-between;align-items:stretch;width:100%;
+  padding:calc(18px + var(--safe-t)) calc(26px + var(--safe-r)) calc(18px + var(--safe-b)) calc(30px + var(--safe-l))}
+.menu-left{display:flex;flex-direction:column;justify-content:center;width:min(430px,54vw)}
+.menu-eyebrow{color:var(--gold);font-family:var(--serif);letter-spacing:.55em;font-size:13px;font-weight:700;
+  text-shadow:0 2px 8px #000;margin-bottom:8px}
+.menu-screen h1.title{text-align:left;font-family:var(--serif);font-weight:900;
+  font-size:clamp(34px,5vw,57px);letter-spacing:.07em;line-height:1.12;color:#f2e2ba;white-space:nowrap;
+  text-shadow:0 2px 0 #5a3410,0 0 38px rgba(255,150,50,.28),0 10px 30px rgba(0,0,0,.95)}
+.title-rule{display:flex;align-items:center;gap:10px;margin:12px 2px 4px;max-width:400px}
+.btn-eye{flex:none;width:17px;height:17px;border-radius:50%;position:relative;
+  background:radial-gradient(circle at 36% 32%,#6a707c,#14161c 72%);
+  box-shadow:0 0 0 2px rgba(201,164,92,.65),0 3px 8px rgba(0,0,0,.7)}
+.btn-eye:after{content:"✕";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font-size:9px;color:var(--gold2);font-family:var(--serif)}
+.rule-line{flex:1;border-top:2px dashed rgba(201,164,92,.55)}
+.menu-screen .subtitle{text-align:left;color:#d8c49a;font-family:var(--serif);
+  letter-spacing:.34em;font-size:clamp(12px,1.7vw,15px);margin:6px 0 20px;text-shadow:0 2px 8px #000}
+.menu-screen .menu-list{margin:0;max-width:400px;gap:11px}
+.menu-btn{display:flex;align-items:center;justify-content:space-between;gap:14px;text-align:left;
+  border:1px solid var(--gold-dim);border-radius:3px;color:#efdfba;letter-spacing:.30em;
+  background:linear-gradient(180deg,rgba(52,38,24,.92),rgba(24,17,12,.94));
+  box-shadow:0 6px 18px rgba(0,0,0,.6),inset 0 0 0 1px rgba(236,210,154,.14),inset 0 1px 0 rgba(236,210,154,.22);
+  padding:12px 20px 12px 24px;position:relative}
+.menu-btn:before{content:"◆";position:absolute;left:8px;top:50%;transform:translateY(-50%);
+  font-size:8px;color:var(--gold)}
+.menu-btn i{font-style:normal;color:var(--gold);font-size:22px;line-height:1}
+.menu-btn:hover,.menu-btn:active{background:linear-gradient(180deg,rgba(84,58,30,.95),rgba(40,27,16,.96));
+  border-color:var(--gold);transform:translateX(3px)}
+.menu-btn.primary{color:#ffe9bd;border-color:var(--gold);
+  background:linear-gradient(180deg,#a02a1e,#64150f);
+  box-shadow:0 8px 24px rgba(0,0,0,.65),0 0 22px rgba(179,49,36,.35),inset 0 0 0 1px rgba(236,210,154,.35)}
+.menu-btn.primary:hover,.menu-btn.primary:active{background:linear-gradient(180deg,#bc3526,#7a1c12)}
+.menu-screen .menu-row{justify-content:flex-start;margin-top:16px}
+.small-btn{border:1px solid var(--gold-dim);border-radius:3px;color:#e8d9b4;letter-spacing:.12em;
+  background:linear-gradient(180deg,rgba(40,30,20,.9),rgba(18,14,10,.92));
+  box-shadow:0 4px 12px rgba(0,0,0,.55),inset 0 0 0 1px rgba(236,210,154,.12)}
+.small-btn:hover{border-color:var(--gold);color:#ffe9bd}
+/* 莊園公告：羊皮紙 */
+.menu-notice{align-self:flex-end;width:min(330px,36vw);color:var(--parch-ink);transform:rotate(-1.1deg);
+  padding:16px 20px 12px;filter:drop-shadow(0 16px 30px rgba(0,0,0,.75));
+  background:
+    radial-gradient(ellipse 180px 90px at 18% 8%,rgba(146,104,44,.35),transparent 70%),
+    radial-gradient(ellipse 220px 120px at 88% 92%,rgba(120,82,34,.38),transparent 70%),
+    repeating-linear-gradient(0deg,rgba(120,88,40,.05) 0 2px,transparent 2px 5px),
+    linear-gradient(160deg,#ecd9ab,#d9bf8a 55%,#c9ab72);
+  clip-path:polygon(1.5% 3%,38% 0,72% 1.6%,98.5% 0,100% 34%,99% 72%,100% 97%,64% 100%,30% 98.4%,0 100%,1% 62%,0 30%)}
+.menu-notice h3{margin:0 0 8px;text-align:center;font-family:var(--serif);letter-spacing:.42em;
+  font-size:17px;color:#5a3a16;border-bottom:2px dashed rgba(122,84,32,.55);padding-bottom:7px}
+.menu-notice ul{margin:0;padding:0;list-style:none;font-size:13.5px;line-height:1.65}
+.menu-notice li{position:relative;padding-left:17px;margin:5px 0}
+.menu-notice li:before{content:"◆";position:absolute;left:0;top:1px;font-size:8px;color:#8e1f1a}
+.menu-notice b{color:#8e1f1a}
+
+/* ---------- 面板：深色皮革 + 金色雙框 ---------- */
+.book{border:2px solid #6d5326;border-radius:6px;
+  background:
+    radial-gradient(ellipse at 50% 0%,rgba(255,190,110,.14),transparent 55%),
+    repeating-linear-gradient(93deg,rgba(0,0,0,.16) 0 2px,transparent 2px 7px),
+    linear-gradient(100deg,#21150d 0%,#38271a 46%,#180e07 50%,#38271a 54%,#21150d 100%);
+  outline:1px solid rgba(201,164,92,.55);outline-offset:-10px;
+  box-shadow:0 34px 90px rgba(0,0,0,.85),inset 0 0 60px rgba(0,0,0,.55)}
+.book:after{content:"";position:absolute;inset:5px;border:1px solid rgba(201,164,92,.28);
+  pointer-events:none;border-radius:4px}
+h2.page-title{font-family:var(--serif);color:#f0dfb8;letter-spacing:.26em;
+  text-shadow:0 2px 0 #4a2a0c,0 6px 20px rgba(0,0,0,.8)}
+h2.page-title:before,h2.page-title:after{content:"◆";font-size:11px;color:var(--gold);
+  vertical-align:middle;margin:0 14px}
+.page-note{color:#cdbb96;font-family:var(--serif);letter-spacing:.06em}
+.side-tab{border:1px solid var(--gold-dim);border-radius:3px;color:#cdbb96;
+  background:linear-gradient(180deg,rgba(44,32,20,.92),rgba(20,15,10,.94));letter-spacing:.3em;
+  box-shadow:inset 0 0 0 1px rgba(236,210,154,.12)}
+.side-tab.active{color:#ffe9bd;border-color:var(--gold);
+  background:linear-gradient(180deg,#a02a1e,#64150f);box-shadow:0 0 20px rgba(179,49,36,.4)}
+
+/* ---------- 選角卡牌 ---------- */
+.char-card{position:relative;border:1px solid rgba(201,164,92,.45);border-radius:4px;
+  background:linear-gradient(180deg,rgba(36,28,22,.97),rgba(15,11,9,.97));
+  box-shadow:inset 0 0 0 1px rgba(236,210,154,.10),0 10px 24px rgba(0,0,0,.5)}
+.char-card:before,.char-card:after{content:"";position:absolute;width:16px;height:16px;pointer-events:none;z-index:2}
+.char-card:before{left:3px;top:3px;border-left:2px solid var(--gold);border-top:2px solid var(--gold)}
+.char-card:after{right:3px;bottom:3px;border-right:2px solid var(--gold);border-bottom:2px solid var(--gold)}
+.char-card:hover{border-color:var(--gold)}
+.char-card.selected{border-color:var(--gold2);transform:translateY(-3px);
+  box-shadow:0 0 0 1px var(--gold),0 0 26px rgba(232,180,80,.45),0 14px 30px rgba(0,0,0,.6)}
+.char-face{border:1px solid rgba(201,164,92,.5);border-radius:2px}
+.skill-orb{position:absolute;right:7px;top:7px;z-index:3;width:34px;height:34px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-weight:900;font-size:16px;
+  color:#ffe9bd;background:radial-gradient(circle at 35% 30%,#7a2a1c,#2c130c 75%);
+  border:2px solid var(--gold);box-shadow:0 0 0 2px rgba(20,12,6,.8),0 4px 12px rgba(0,0,0,.65)}
+.skill-orb.big{position:static;flex:none;width:54px;height:54px;font-size:24px}
+.char-name{font-family:var(--serif);color:#f2e2ba;letter-spacing:.18em}
+.char-role{color:var(--gold);letter-spacing:.16em}
+.char-desc{color:#d9cbaa}
+.stat .bar{background:rgba(0,0,0,.55);border:1px solid rgba(201,164,92,.35);border-radius:2px}
+.stat .bar i{background:linear-gradient(90deg,#a8762a,#ecd29a);border-radius:0}
+/* 選角詳情：羊皮紙面板 */
+.char-detail{display:flex;align-items:center;gap:16px;margin-top:13px;color:var(--parch-ink);
+  padding:11px 18px;filter:drop-shadow(0 10px 22px rgba(0,0,0,.6));
+  background:
+    radial-gradient(ellipse 240px 90px at 12% 0%,rgba(146,104,44,.32),transparent 70%),
+    radial-gradient(ellipse 260px 110px at 92% 100%,rgba(120,82,34,.34),transparent 70%),
+    repeating-linear-gradient(0deg,rgba(120,88,40,.05) 0 2px,transparent 2px 5px),
+    linear-gradient(160deg,#ecd9ab,#dbc08c 55%,#c9ab72);
+  clip-path:polygon(.6% 6%,30% 0,68% 3%,99.4% 0,100% 55%,99.2% 100%,58% 96%,24% 100%,0 94%,.4% 45%)}
+.cd-main{flex:1;min-width:0}
+.cd-name{font-family:var(--serif);font-weight:900;font-size:20px;letter-spacing:.16em;color:#4a2c10}
+.cd-role{font-size:13px;color:#8e1f1a;letter-spacing:.14em}
+.cd-desc{font-size:13.5px;line-height:1.55;color:#4c3a20;margin-top:2px}
+.cd-skill{flex:none;text-align:center;font-family:var(--serif);font-weight:700;letter-spacing:.1em;
+  color:#5a3a16;border-left:2px dashed rgba(122,84,32,.5);padding-left:16px}
+.cd-skill small{display:block;font-size:11.5px;color:#7a5c2e;margin-top:3px;letter-spacing:.08em}
+/* 介紹：羊皮紙資訊盒 */
+.info-box{color:var(--parch-ink);border:1px solid #a8843f;border-radius:3px;
+  background:linear-gradient(160deg,#e9d5a8,#d6ba84 60%,#c6a76e);
+  box-shadow:inset 0 0 34px rgba(122,84,32,.35),0 10px 24px rgba(0,0,0,.5)}
+.info-box h3{font-family:var(--serif);color:#6e1d16;letter-spacing:.22em;
+  border-bottom:2px dashed rgba(122,84,32,.5);padding-bottom:6px}
+.info-box li::marker{color:#8e1f1a}
+kbd{background:#3a2a16;border-color:#7a5c2e;color:#f2e2ba;border-radius:3px}
+
+/* ---------- 結算：羊皮紙賽後面板 ---------- */
+#resultScreen .book{color:var(--parch-ink);
+  background:
+    radial-gradient(ellipse 420px 200px at 14% 0%,rgba(146,104,44,.34),transparent 70%),
+    radial-gradient(ellipse 460px 240px at 90% 100%,rgba(120,82,34,.36),transparent 70%),
+    repeating-linear-gradient(0deg,rgba(120,88,40,.05) 0 2px,transparent 2px 5px),
+    linear-gradient(160deg,#efdcb2,#dec391 55%,#c9ab72);
+  border-color:#7a5c2e;outline-color:rgba(122,84,32,.6)}
+#resultScreen .book:before{background:rgba(90,58,22,.35);box-shadow:0 0 18px rgba(90,58,22,.45)}
+#resultScreen .book:after{border-color:rgba(122,84,32,.45)}
+#resultScreen h2.page-title{color:#5a3a16;text-shadow:none}
+#resultScreen h2.page-title:before,#resultScreen h2.page-title:after{color:#8e1f1a}
+#resultScreen .page-note{color:#6b4e28}
+.result-stat{background:rgba(255,248,230,.5);border:1px solid #a8843f;border-radius:3px;
+  box-shadow:inset 0 0 18px rgba(122,84,32,.22)}
+.result-stat b{font-family:var(--serif);color:#7a2a16}
+.result-stat span{color:#6b4e28;letter-spacing:.16em}
+.result-team-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(108px,1fr));gap:10px;margin-top:4px}
+.result-member{position:relative;text-align:center;padding:8px 6px 10px;border:1px solid #a8843f;border-radius:3px;
+  background:rgba(255,248,230,.42);box-shadow:inset 0 0 20px rgba(122,84,32,.25)}
+.result-member.hunter{background:rgba(60,32,18,.20);border-color:#7a4a24}
+.rm-face{height:74px;overflow:hidden;border:1px solid rgba(122,84,32,.65);border-radius:2px}
+.rm-face .portrait{width:100%;height:100%;display:block}
+.rm-name{font-family:var(--serif);font-weight:900;letter-spacing:.14em;color:#4a2c10;margin:7px 0 5px}
+.stamp{display:inline-block;font-family:var(--serif);font-weight:900;letter-spacing:.22em;font-size:12.5px;
+  padding:2px 9px 2px 12px;border:2px solid currentColor;border-radius:2px;transform:rotate(-5deg)}
+.stamp.ok{color:#2e6b34}.stamp.bad{color:#8e1f1a}.stamp.mid{color:#8a6a20}
+.stamp.hunter-stamp{color:#4a2c14;background:rgba(122,84,32,.18)}
+
+/* ---------- HUD：上方中央目標 / 左上狀態 / 右上計時 ---------- */
+.hud-top{align-items:flex-start}
+.objective{position:absolute;left:50%;top:0;transform:translateX(-50%);text-align:center;
+  background:linear-gradient(180deg,rgba(30,22,16,.88),rgba(12,10,10,.88));
+  border:1px solid var(--gold-dim);border-radius:3px;padding:7px 20px 9px;
+  box-shadow:0 8px 22px rgba(0,0,0,.6),inset 0 0 0 1px rgba(236,210,154,.12)}
+.objective .obj-title{font-family:var(--serif);color:#f2e2ba;letter-spacing:.18em}
+.objective .obj-sub{color:#cdbb96;letter-spacing:.08em}
+.gen-row{justify-content:center;gap:7px}
+.gen-pip{width:46px;height:15px;border:1px solid var(--gold-dim);border-radius:2px;
+  background:rgba(0,0,0,.6);overflow:hidden}
+.gen-pip i{background:linear-gradient(90deg,#c47a1e,#ffd76a);border-radius:0}
+.gen-pip.done i{background:linear-gradient(90deg,#2e8b4a,#6fe39a)}
+.gen-pip:after{content:"✦";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font-size:9px;color:rgba(30,18,6,.75);z-index:1}
+.hud-right{margin-left:auto}
+.icon-btn{border-radius:50%;border:1px solid var(--gold-dim);color:#efdfba;
+  background:radial-gradient(circle at 35% 30%,rgba(70,52,32,.9),rgba(16,12,10,.92) 75%);
+  box-shadow:0 6px 16px rgba(0,0,0,.6),inset 0 0 0 2px rgba(236,210,154,.14)}
+.timer{font-family:var(--serif);color:#f2e2ba;border:1px solid var(--gold-dim);border-radius:3px;
+  background:linear-gradient(180deg,rgba(30,22,16,.88),rgba(12,10,10,.88));letter-spacing:.16em}
+/* 左上求生者狀態豎排 */
+#team{top:calc(10px + var(--safe-t));left:calc(10px + var(--safe-l));gap:7px}
+.teammate{min-width:138px;border:1px solid rgba(201,164,92,.4);border-radius:3px;color:#efdfba;
+  background:linear-gradient(90deg,rgba(24,18,14,.88),rgba(12,10,12,.72));
+  box-shadow:0 6px 16px rgba(0,0,0,.55),inset 0 0 0 1px rgba(236,210,154,.10);
+  font-family:var(--serif);letter-spacing:.1em}
+.teammate .dot{border:2px solid var(--gold);box-shadow:0 0 0 2px rgba(10,8,6,.85),inset 0 -4px 6px rgba(0,0,0,.35)}
+.teammate small{color:#cdbb96;letter-spacing:.14em}
+.teammate .st-icon{margin-left:auto;font-size:15px;color:var(--gold2);text-shadow:0 1px 5px #000}
+.teammate.st-injured .st-icon{color:#ffc93c}
+.teammate.st-downed .st-icon,.teammate.st-carried .st-icon{color:#ff5a4a}
+.teammate.st-hooked .st-icon{color:#ff8a3c;font-size:18px}
+.teammate.st-escaped .st-icon{color:#6fd3ff}
+.teammate.st-dead .st-icon{color:#9a958c}
+/* 左下血量牌 */
+#health{border:1px solid var(--gold-dim);border-radius:3px;font-family:var(--serif);letter-spacing:.14em;
+  background:linear-gradient(180deg,rgba(30,22,16,.88),rgba(12,10,10,.88));
+  box-shadow:0 8px 20px rgba(0,0,0,.6),inset 0 0 0 1px rgba(236,210,154,.12)}
+.hp-pip{width:auto;height:auto;background:none;box-shadow:none;line-height:1}
+.hp-pip:before{content:"♥";font-size:21px;color:#e83a30;text-shadow:0 2px 6px rgba(0,0,0,.8),0 0 12px rgba(232,58,48,.55)}
+.hp-pip.off{background:none}
+.hp-pip.off:before{color:rgba(255,255,255,.16);text-shadow:none}
+
+/* ---------- 中央公告：羊皮紙橫幅 ---------- */
+#announce{width:min(680px,92vw);padding:20px 42px 16px;color:var(--parch-ink);
+  filter:drop-shadow(0 18px 34px rgba(0,0,0,.8));
+  background:
+    radial-gradient(ellipse 260px 110px at 12% 0%,rgba(146,104,44,.34),transparent 70%),
+    radial-gradient(ellipse 300px 130px at 90% 100%,rgba(120,82,34,.36),transparent 70%),
+    repeating-linear-gradient(0deg,rgba(120,88,40,.05) 0 2px,transparent 2px 5px),
+    linear-gradient(160deg,#efdcb2,#dec391 55%,#c9ab72);
+  clip-path:polygon(1.2% 8%,26% 0,58% 4%,86% 0,99% 10%,100% 52%,98.6% 92%,70% 100%,38% 95%,8% 100%,0 88%,.8% 44%)}
+#announce .big{font-family:var(--serif);color:#4a2c10;letter-spacing:.16em;
+  text-shadow:0 1px 0 rgba(255,248,230,.7)}
+#announce .small{color:#8e1f1a;font-family:var(--serif);letter-spacing:.12em;text-shadow:none}
+/* 提示牌 */
+#prompt{font-family:var(--serif);letter-spacing:.14em;color:#f2e2ba;
+  background:linear-gradient(180deg,rgba(34,25,17,.92),rgba(14,11,10,.92));
+  border:1px solid var(--gold-dim);border-radius:3px;
+  box-shadow:0 8px 22px rgba(0,0,0,.65),inset 0 0 0 1px rgba(236,210,154,.12)}
+#prompt:before,#prompt:after{content:"◆";font-size:8px;color:var(--gold);margin:0 10px;vertical-align:2px}
+/* 修機進度條（底部中央，刻度式） */
+#channel{width:min(430px,64vw)}
+#channel .label{font-family:var(--serif);color:#f2e2ba;letter-spacing:.3em}
+#channel .track{position:relative;height:16px;border:1px solid var(--gold);border-radius:2px;
+  background:rgba(6,5,8,.82);box-shadow:0 6px 18px rgba(0,0,0,.65),inset 0 0 0 1px rgba(236,210,154,.18)}
+#channel .fill{background:linear-gradient(90deg,#b06a16,#ffb347,#ffe9a8)}
+#channel .track:after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:repeating-linear-gradient(90deg,transparent 0 35px,rgba(10,6,2,.55) 35px 37px)}
+.marker{font-family:var(--serif);color:#f2e2ba;letter-spacing:.12em}
+.marker .pin{border-color:var(--gold2);background:#a8762a;border-radius:2px}
+.marker.gate .pin{background:#2e8b4a}.marker.danger{color:#ffb3ab}.marker.danger .pin{background:#b33124}
+#vignette{box-shadow:inset 0 0 130px 34px rgba(180,8,4,.75)}
+
+/* ---------- 右下大圓掣：金邊半透明 + CD 灰色扇形 ---------- */
+.tbtn{position:relative;overflow:hidden;font-family:var(--serif);letter-spacing:.14em;color:#f2e2ba;
+  border:2px solid rgba(201,164,92,.75);
+  background:radial-gradient(circle at 35% 28%,rgba(88,64,38,.72),rgba(16,12,10,.78) 74%);
+  box-shadow:0 8px 22px rgba(0,0,0,.65),inset 0 0 0 2px rgba(236,210,154,.20)}
+.tbtn small{color:var(--gold2);letter-spacing:.18em;position:relative;z-index:2}
+.tbtn .btn-label{position:relative;z-index:2}
+.tbtn:active,.tbtn.held{background:radial-gradient(circle at 35% 28%,rgba(160,42,30,.85),rgba(60,16,12,.88) 76%);
+  border-color:var(--gold2)}
+.tbtn.big{width:94px;height:94px;font-size:18px}
+.as-hunter #btnAction{border-color:var(--gold2);
+  background:radial-gradient(circle at 35% 28%,rgba(150,40,28,.80),rgba(34,10,8,.86) 76%)}
+.cd-sector{position:absolute;inset:0;border-radius:50%;z-index:1;pointer-events:none}
+.cd-num{position:absolute;inset:0;z-index:3;display:flex;align-items:center;justify-content:center;
+  font-family:var(--serif);font-weight:900;font-size:34px;color:var(--gold2);pointer-events:none;
+  text-shadow:0 2px 0 #2c130c,0 0 18px rgba(0,0,0,.9)}
+.tbtn.cooling .btn-label,.tbtn.cooling small{opacity:.42}
+.tbtn.dim{opacity:.58}
+#skillBtn{font-family:var(--serif);letter-spacing:.12em;color:#f2e2ba;
+  border:2px solid rgba(201,164,92,.8);
+  background:radial-gradient(circle at 35% 28%,rgba(88,64,38,.78),rgba(16,12,10,.84) 74%);
+  box-shadow:0 8px 22px rgba(0,0,0,.65),inset 0 0 0 2px rgba(236,210,154,.20)}
+#skillBtn #skillName,#skillBtn #skillCd{position:relative;z-index:2}
+#skillBtn .cd{z-index:1}
+#skillBtn small{color:var(--gold2)}
+#skillBtn.ready{border-color:var(--gold2);box-shadow:0 0 22px rgba(232,180,80,.55),inset 0 0 0 2px rgba(236,210,154,.3)}
+/* 電腦版獵人攻擊 CD 圓掣 */
+#attackCdHud{display:none;position:absolute;z-index:6;width:86px;height:86px;border-radius:50%;
+  right:calc(112px + var(--safe-r));bottom:calc(20px + var(--safe-b));overflow:hidden;
+  align-items:center;justify-content:center;font-family:var(--serif);font-weight:900;font-size:17px;
+  letter-spacing:.14em;color:#ffe9bd;border:2px solid var(--gold2);
+  background:radial-gradient(circle at 35% 28%,rgba(150,40,28,.85),rgba(34,10,8,.9) 76%);
+  box-shadow:0 8px 22px rgba(0,0,0,.65),inset 0 0 0 2px rgba(236,210,154,.22)}
+#attackCdHud .btn-label{position:relative;z-index:2}
+#attackCdHud.cooling .btn-label{opacity:.42}
+@media (hover:hover) and (pointer:fine){
+  .as-hunter #attackCdHud{display:flex}
+}
+/* 左下搖桿：半透明圓環 + 縫線 */
+#joyBase{border:2px solid rgba(201,164,92,.6);
+  background:radial-gradient(circle,rgba(20,16,12,.18),rgba(10,9,12,.42) 78%);
+  box-shadow:0 8px 24px rgba(0,0,0,.5),inset 0 0 0 2px rgba(236,210,154,.14)}
+#joyBase:before{content:"";position:absolute;inset:11px;border-radius:50%;
+  border:2px dashed rgba(201,164,92,.45);pointer-events:none}
+#joyKnob{background:radial-gradient(circle at 35% 30%,#f0dfb8,#a8843f 78%);
+  box-shadow:0 5px 16px rgba(0,0,0,.65),inset 0 0 0 2px rgba(74,44,16,.55)}
+#joyKnob:after{content:"✕";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font-family:var(--serif);font-size:15px;color:rgba(74,44,16,.8)}
+/* 打橫提示 */
+#rotate{background:radial-gradient(ellipse at 50% 35%,rgba(52,36,20,.55),rgba(4,4,8,.96) 75%)}
+#rotate .phone{border-color:var(--gold)}
+#rotate h2{font-family:var(--serif);color:#f2e2ba;letter-spacing:.22em}
+#rotate p{color:#cdbb96}
+
+/* ---------- 打橫手機：緊湊佈局，掣唔遮畫面中心 ---------- */
+@media (orientation:landscape) and (max-height:520px){
+  .menu-layout{padding:calc(10px + var(--safe-t)) calc(18px + var(--safe-r)) calc(10px + var(--safe-b)) calc(22px + var(--safe-l))}
+  .menu-eyebrow{font-size:11px;margin-bottom:4px}
+  .menu-screen h1.title{font-size:clamp(32px,9vh,44px)}
+  .title-rule{margin:7px 2px 2px}
+  .menu-screen .subtitle{margin:3px 0 12px;font-size:12px}
+  .menu-screen .menu-list{gap:8px}
+  .menu-btn{min-height:42px;font-size:18px;padding:8px 16px 8px 22px}
+  .menu-screen .menu-row{margin-top:10px}
+  .menu-notice{width:min(300px,38vw);padding:11px 16px 8px}
+  .menu-notice ul{font-size:12px;line-height:1.55}
+  .menu-notice h3{font-size:15px;margin-bottom:5px;padding-bottom:4px}
+  #team{top:calc(8px + var(--safe-t))}
+  .teammate{min-width:116px;padding:3px 8px 3px 5px;font-size:12px}
+  .teammate .dot{width:23px;height:23px}
+  .objective{padding:5px 14px 7px}
+  .gen-pip{width:38px;height:12px}
+  .char-detail{padding:8px 14px;margin-top:9px}
+  .cd-name{font-size:17px}.cd-desc{font-size:12.5px}
+  .skill-orb.big{width:44px;height:44px;font-size:20px}
+  .rm-face{height:56px}
+  #announce{padding:13px 34px 11px}
+  #channel{bottom:calc(138px + var(--safe-b))}
+  .tbtn.big{width:80px;height:80px;font-size:16px}
+  .cd-num{font-size:29px}
+}
+@media (orientation:portrait){
+  #skillBtn{right:calc(20px + var(--safe-r));bottom:calc(212px + var(--safe-b))}
+}
+@media (max-width:760px){
+  .menu-notice{display:none}
+  .menu-left{width:100%}
+  .menu-screen{background:linear-gradient(90deg,rgba(5,5,9,.88),rgba(5,5,9,.55)),
+    radial-gradient(ellipse 480px 320px at 6% 0%,rgba(255,166,66,.20),transparent 70%)}
+}
+@media (max-width:640px){
+  #team{display:flex}
+  .teammate{min-width:98px;font-size:11px;padding:3px 7px 3px 4px}
+  .teammate .dot{width:21px;height:21px;font-size:11px}
+  .objective{max-width:48vw;padding:5px 10px 7px}
+  .objective .obj-sub{font-size:11px}
+  .gen-pip{width:30px}
+  .char-detail{gap:10px;padding:9px 12px}
+  .cd-skill{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  .menu-notice{transform:none}
+  .menu-btn:hover,.menu-btn:active{transform:none}
+}
+
 </style>
 </head>
 <body>
@@ -246,33 +605,47 @@ h1.title{color:#f8ecd0;text-shadow:0 2px 0 #6a3410,0 0 34px rgba(255,150,50,.35)
     <div class="track"><div class="fill" id="chanFill"></div></div></div>
   <div id="prompt" class="hidden"></div>
   <div id="health"></div>
+  <div id="attackCdHud" aria-hidden="true"><span class="cd-sector" id="attackCdSector"></span><span class="btn-label" id="attackCdLabel">攻擊</span><span class="cd-num" id="attackCdNum"></span></div>
   <button id="skillBtn"><span id="skillName">技能</span><small id="skillCd">就緒</small><span class="cd" id="skillCdRing"></span></button>
   <div id="touch">
     <div id="lookLayer"></div>
     <div id="joyBase"><div id="joyKnob"></div></div>
     <div class="touch-btns">
       <button class="tbtn" id="btnVault">翻越<small>板 / 窗</small></button>
-      <button class="tbtn big" id="btnAction">互動<small>按住</small></button>
+      <button class="tbtn big" id="btnAction"><span class="cd-sector" id="actionCd"></span><span class="btn-label" id="actionLabel">互動</span><small id="actionSub">按住</small><span class="cd-num" id="actionCdNum"></span></button>
       <button class="tbtn" id="btnRun">奔跑<small>切換</small></button>
       <button class="tbtn" id="btnSelf">自救<small>治療</small></button>
     </div>
   </div>
 </div>
 
-<div class="screen" id="menuScreen">
-  <div class="book">
-    <h1 class="title">逃離精神病患</h1>
-    <div class="subtitle">精 神 病 院 ・ 4 v 1 ・ 第 三 人 稱</div>
-    <div class="menu-list">
-      <button class="menu-btn" data-go="survivors">逃生者介紹</button>
-      <button class="menu-btn" data-go="hunters">精神病患介紹</button>
-      <button class="menu-btn" data-go="howto">遊戲介紹</button>
-      <button class="menu-btn primary" data-go="select">開始遊戲</button>
+<div class="screen menu-screen" id="menuScreen">
+  <div class="menu-layout">
+    <div class="menu-left">
+      <div class="menu-eyebrow">莊 園 邀 請 函</div>
+      <h1 class="title">逃離精神病患</h1>
+      <div class="title-rule"><span class="btn-eye"></span><span class="rule-line"></span><span class="btn-eye"></span></div>
+      <div class="subtitle">精神病院 ・ 4 v 1 ・ 第三人稱追逐</div>
+      <div class="menu-list">
+        <button class="menu-btn primary" data-go="select"><span>開始遊戲</span><i>›</i></button>
+        <button class="menu-btn" data-go="survivors"><span>逃生者介紹</span><i>›</i></button>
+        <button class="menu-btn" data-go="hunters"><span>精神病患介紹</span><i>›</i></button>
+        <button class="menu-btn" data-go="howto"><span>遊戲介紹</span><i>›</i></button>
+      </div>
+      <div class="menu-row">
+        <button class="small-btn" id="menuFs">⛶ 全螢幕（打橫遊玩）</button>
+        <button class="small-btn" id="menuSound">♪ 音效：開</button>
+      </div>
     </div>
-    <div class="menu-row">
-      <button class="small-btn" id="menuFs">⛶ 全螢幕（打橫遊玩）</button>
-      <button class="small-btn" id="menuSound">♪ 音效：開</button>
-    </div>
+    <aside class="menu-notice">
+      <h3>莊園公告</h3>
+      <ul>
+        <li>修好 3 台發電機，開大門逃出精神病院</li>
+        <li>精神病患擊中人後要擦拭武器 <b>3 秒</b>，停留原地 — 趁機拉開距離</li>
+        <li>獵人前方地面有紅光，睇紅光方向避開佢視線</li>
+        <li>放木板砸暈獵人、翻板翻窗拖時間、救起倒地隊友</li>
+      </ul>
+    </aside>
   </div>
 </div>
 
@@ -295,6 +668,7 @@ h1.title{color:#f8ecd0;text-shadow:0 2px 0 #6a3410,0 0 34px rgba(255,150,50,.35)
       <button class="side-tab" id="tabHunter">精神病患</button>
     </div>
     <div class="char-grid" id="charGrid"></div>
+    <div class="char-detail" id="charDetail"></div>
     <div class="menu-row">
       <button class="small-btn" data-back>← 返回</button>
       <button class="menu-btn primary" id="startBtn" style="min-width:min(340px,80vw)">進入精神病院</button>
@@ -307,9 +681,9 @@ h1.title{color:#f8ecd0;text-shadow:0 2px 0 #6a3410,0 0 34px rgba(255,150,50,.35)
     <h2 class="page-title">暫停</h2>
     <p class="page-note" id="pauseNote"></p>
     <div class="menu-list">
-      <button class="menu-btn primary" id="resumeBtn">繼續遊戲</button>
-      <button class="menu-btn" id="restartBtn">重新開始本場</button>
-      <button class="menu-btn" id="quitBtn">返回主選單</button>
+      <button class="menu-btn primary" id="resumeBtn"><span>繼續遊戲</span><i>›</i></button>
+      <button class="menu-btn" id="restartBtn"><span>重新開始本場</span><i>›</i></button>
+      <button class="menu-btn" id="quitBtn"><span>返回主選單</span><i>›</i></button>
     </div>
     <div class="menu-row"><button class="small-btn" id="pauseFs">⛶ 全螢幕</button></div>
   </div>
@@ -5098,7 +5472,8 @@ const AudioSys={ctx:null,on:true,
  dog(){this.tone(620,0.09,"square",0.12,420);setTimeout(()=>this.tone(700,0.09,"square",0.12,460),130);},
  hook(){this.tone(220,0.5,"triangle",0.2,110);this.noise(0.3,0.2,800);},
  rescue(){[659,784].forEach((f,i)=>setTimeout(()=>this.tone(f,0.25,"triangle",0.15),i*120));},
- ui(){this.tone(740,0.07,"triangle",0.08);}
+ ui(){this.tone(740,0.07,"triangle",0.08);},
+ wipe(){this.noise(0.34,0.13,1900);setTimeout(()=>this.noise(0.3,0.11,1500),420);setTimeout(()=>this.noise(0.26,0.09,2100),900);}
 };
 
 /* ---------------- Three 基礎 ---------------- */
@@ -5256,7 +5631,7 @@ function updateRedStain(){
     const d=dist(G.player,h),fear=clamp(1-(d-4)/13,0,1);
     if(fear>0)pulse=0.78+fear*(0.34+0.3*Math.sin(G.time*(4.5+fear*6)));
   }
-  const dim=h.stunT>0?0.45:1;               /* 獵人暈眩時紅光變暗 */
+  const dim=h.stunT>0?0.45:((h.wipeT||0)>0?0.6:1); /* 暈眩/擦刀後搖時紅光變暗 */
   redStainMesh.material.opacity=0.62*pulse*dim;
   redStainCore.material.opacity=0.34*pulse*dim;
   const sc=1+0.045*Math.sin(G.time*2.6);redStain.scale.set(sc,1,sc);
@@ -6639,7 +7014,7 @@ function makeEntity(def,side,x,z,isPlayer){
     x,z,y:0,heading:rand(0,Math.PI*2),speedNow:0,moveDir:{x:0,z:0},
     state:"healthy",       /* healthy|injured|downed|carried|hooked|escaped|dead */
     hp:def.hp||2,maxHp:def.hp||2,hookCount:0,downCount:0,
-    skillCd:0,slowT:0,boostT:0,stunT:0,attackCd:0,attackAnim:0,hurtAnim:0,
+    skillCd:0,slowT:0,boostT:0,stunT:0,attackCd:0,attackAnim:0,hurtAnim:0,wipeT:0,
     channel:null,          /* {kind,target,t,dur,label} */
     carriedBy:null,carrying:null,hook:null,locker:null,
     selfRecover:0,bleedT:0,hookT:0,struggle:0,healProgress:0,stumbleT:0,
@@ -6700,10 +7075,13 @@ function startMatch(side,charId){
   camYaw=G.player.heading+Math.PI;camPitch=0.34;
   /* 開局公告 */
   showScreen(null);$("hud").classList.remove("hidden");
+  $("hud").classList.toggle("as-hunter",side==="hunter");
+  $("hud").classList.toggle("as-survivor",side!=="hunter");
   G.phase="announce";G.announceT=3.0;
   announce("本場的精神病患是："+hunterDef.name,
     side==="survivor"?"修好 3 台發電機，開大門逃走！":"阻止 4 名逃生者逃走！",3.0);
   updateObjective();buildTeamHud();updateHealthHud();updateSkillHud();
+  updateActionBtn(G.player,null);   /* 開局即顯示攻擊/互動掣標籤 */
   AudioSys.resume();AudioSys.alarm();
   checkRotatePrompt();
 }
@@ -6736,16 +7114,19 @@ function buildTeamHud(){
   const team=$("team");team.innerHTML="";
   G.survivors.forEach(s=>{
     const el=document.createElement("div");el.className="teammate st-healthy";el.id="tm-"+s.id;
-    el.innerHTML='<div class="dot">'+s.def.name[0]+'</div><div>'+s.def.name+
-      (s.isPlayer?"（你）":"")+'<small>健康</small></div>';
+    el.innerHTML='<div class="dot">'+s.def.name[0]+'</div><div class="tm-main">'+s.def.name+
+      (s.isPlayer?"（你）":"")+'<small>健康</small></div><span class="st-icon">✦</span>';
     team.appendChild(el);});
 }
 const STATE_LABEL={healthy:"健康",injured:"受傷",downed:"倒地",carried:"被抱起",
   hooked:"上吊中",escaped:"已逃走",dead:"死亡"};
+const STATE_ICON={healthy:"✦",injured:"✚",downed:"✕",carried:"!",hooked:"†",escaped:"➤",dead:"✕"};
 function refreshTeamHud(){
   G.survivors.forEach(s=>{const el=$("tm-"+s.id);if(!el)return;
     el.className="teammate st-"+s.state;
-    el.querySelector("small").textContent=STATE_LABEL[s.state]||s.state;});
+    el.querySelector("small").textContent=STATE_LABEL[s.state]||s.state;
+    const ic=el.querySelector(".st-icon");
+    if(ic)ic.textContent=STATE_ICON[s.state]||"✦";});
 }
 function updateHealthHud(){
   const h=$("health");h.innerHTML="";
@@ -6763,7 +7144,7 @@ function updateSkillHud(){
   $("skillCd").textContent=ready?"就緒":Math.ceil(p.skillCd)+" 秒";
   const frac=ready?0:clamp(p.skillCd/p.def.skillCd,0,1);
   $("skillCdRing").style.background=ready?"none":
-    "conic-gradient(rgba(232,58,48,.55) "+(frac*360)+"deg, transparent "+(frac*360)+"deg)";
+    "conic-gradient(rgba(8,8,12,.72) "+(frac*360)+"deg, transparent "+(frac*360)+"deg)";
 }
 
 /* ================================================================
@@ -6778,6 +7159,7 @@ function baseSpeed(e){
   if(e.slowT>0)s*=0.55;
   if(e.boostT>0)s*=1.38;
   if(e.stunT>0)s=0;
+  if((e.wipeT||0)>0)s=0;   /* 擦刀後搖：停留原地 */
   return s;
 }
 function moveEntity(e,dx,dz,speed,dt){
@@ -6870,7 +7252,9 @@ function stuckCheck(e,dt,intending){
    ================================================================ */
 function faceTowards(e,x,z){e.heading=angLerp(e.heading,Math.atan2(x-e.x,z-e.z),0.5);}
 function startChannel(e,kind,target,dur,label,tick,done){
+  if((e.wipeT||0)>0)return false;   /* 擦刀後搖期間唔可以互動 */
   e.channel={kind,target,t:0,dur,label,tick,done};
+  return true;
 }
 function cancelChannel(e){if(e.channel){e.channel=null;}}
 function updateChannel(e,dt){
@@ -6907,10 +7291,17 @@ function openGate(gate,by){
   if(!G.gatesOpen){G.gatesOpen=true;announce("大門已開啟","逃生者快啲離開精神病院！",3.2);}
   AudioSys.gate();AudioSys.alarm();rebuildNav();updateObjective(true);
 }
+const HIT_RECOVERY=3.0;   /* 第五人格式：擊中後擦拭武器 3 秒，停留原地 */
 function damageSurvivor(s,attacker){
   if(s.state==="downed"||s.state==="carried"||s.state==="hooked"||
      s.state==="escaped"||s.state==="dead"||s.invulnT>0)return false;
   const dmg=attacker&&attacker.def.id==="depressed"?2:1;
+  if(attacker&&attacker.side==="hunter"){
+    /* 成功擊中（受傷或打倒都一樣）：進入 3 秒擦刀後搖，
+       唔可以移動、攻擊、抱人、用技能；同暈眩/破板各自獨立計時 */
+    attacker.wipeT=HIT_RECOVERY;attacker.speedNow=0;
+    cancelChannel(attacker);AudioSys.wipe();
+  }
   s.hp-=dmg;s.hurtAnim=0.5;s.invulnT=1.1;cancelChannel(s);
   G.stats.totalHits++;if(attacker&&attacker.isPlayer)G.stats.hits++;
   if(s.isPlayer){G.shake=Math.max(G.shake,0.55);flashHit();}
@@ -6928,7 +7319,7 @@ function damageSurvivor(s,attacker){
   return true;
 }
 function hunterAttack(h){
-  if(h.attackCd>0||h.stunT>0||h.carrying||h.channel)return false;
+  if(h.attackCd>0||h.stunT>0||(h.wipeT||0)>0||h.carrying||h.channel)return false;
   h.attackCd=h.def.id==="lumber"?1.35:1.05;
   h.attackAnim=0.42;h.pendingHit=0.17;
   AudioSys.swing();
@@ -7047,9 +7438,16 @@ function endMatch(){
   ];
   $("resultStats").innerHTML=stats.map(s=>
     '<div class="result-stat"><b>'+s[0]+"</b><span>"+s[1]+"</span></div>").join("");
-  $("resultTeam").innerHTML='<div class="info-box"><h3>逃生者結局</h3><ul>'+
-    G.survivors.map(s=>"<li>"+s.def.name+" — "+STATE_LABEL[s.state]+"</li>").join("")+
-    "</ul><p style='margin:8px 0 0;color:var(--muted)'>精神病患："+G.hunter.def.name+"</p></div>";
+  const stamp=s=>s.state==="escaped"?'<span class="stamp ok">已逃脫</span>'
+    :s.state==="dead"?'<span class="stamp bad">被淘汰</span>'
+    :'<span class="stamp mid">'+STATE_LABEL[s.state]+"</span>";
+  $("resultTeam").innerHTML='<div class="result-team-grid">'+
+    G.survivors.map(s=>'<div class="result-member"><div class="rm-face">'+
+      portraitSVG(s.def)+'</div><div class="rm-name">'+s.def.name+
+      (s.isPlayer?"（你）":"")+"</div>"+stamp(s)+"</div>").join("")+
+    '<div class="result-member hunter"><div class="rm-face">'+
+      portraitSVG(G.hunter.def)+'</div><div class="rm-name">'+G.hunter.def.name+
+      (G.hunter.isPlayer?"（你）":"")+'</div><span class="stamp hunter-stamp">精神病患</span></div></div>';
   $("hud").classList.add("hidden");
   showScreen("resultScreen");
 }
@@ -7071,7 +7469,7 @@ function palletVaultable(e,p){
   return p.axis==="x"?(dx<2.35&&dz<1.9):(dz<2.35&&dx<1.9);
 }
 function startVault(e,win,kind){
-  if(e.ai.vaultT>0||e.state==="downed"||e.state==="carried"||e.state==="hooked")return false;
+  if(e.ai.vaultT>0||(e.wipeT||0)>0||e.state==="downed"||e.state==="carried"||e.state==="hooked")return false;
   if(kind==="pallet"&&e.side!=="survivor")return false;  /* 獵人唔可以翻板，要破板 */
   const dest=vaultDestination(e,win);
   e.ai.vaultFrom={x:e.x,z:e.z};e.ai.vaultTo={x:dest.x,z:dest.z};
@@ -7133,7 +7531,7 @@ function exitLocker(e){
 /* ---------- 技能 ---------- */
 function useSkill(e){
   if(e.skillCd>0||e.state==="downed"||e.state==="carried"||e.state==="hooked"||
-     e.state==="escaped"||e.state==="dead"||e.stunT>0)return false;
+     e.state==="escaped"||e.state==="dead"||e.stunT>0||(e.wipeT||0)>0)return false;
   const h=G.hunter;
   const fail=msg=>{if(e.isPlayer)announce(msg,"",1.4);return false;};
   switch(e.def.id){
@@ -7518,7 +7916,7 @@ function e_speedZero(e){e.speedNow=0;}
    ================================================================ */
 function aiHunterThink(h){
   const ai=h.ai;
-  if(h.stunT>0||h.channel)return;
+  if(h.stunT>0||(h.wipeT||0)>0||h.channel)return;
   if(h.carrying){
     ai.mode="carry";
     const freeHooks=hooks.filter(hk=>!hk.occupiedBy)
@@ -7573,7 +7971,7 @@ function aiHunterThink(h){
 }
 function aiHunterAct(h,dt){
   const ai=h.ai;
-  if(h.stunT>0||ai.vaultT>0)return;
+  if(h.stunT>0||(h.wipeT||0)>0||ai.vaultT>0){e_speedZero(h);return;}
   if(h.channel){e_speedZero(h);return;}
   if(ai.mode==="carry"&&ai.hookTarget&&h.carrying&&
      Math.hypot(h.x-ai.hookTarget.hangX,h.z-ai.hookTarget.hangZ)<2.1){
@@ -7630,6 +8028,8 @@ function updateEntity(e,dt){
   e.skillCd=Math.max(0,e.skillCd-dt);
   e.slowT=Math.max(0,e.slowT-dt);e.boostT=Math.max(0,e.boostT-dt);
   e.stunT=Math.max(0,e.stunT-dt);e.attackCd=Math.max(0,e.attackCd-dt);
+  if((e.wipeT||0)>0){e.wipeT=Math.max(0,e.wipeT-dt);e.speedNow=0;
+    if(e.wipeT<=0&&e.isPlayer)AudioSys.click();}
   e.invulnT=Math.max(0,(e.invulnT||0)-dt);
   e.stumbleT=Math.max(0,(e.stumbleT||0)-dt);
   e.attackAnim=Math.max(0,e.attackAnim-dt);
@@ -7675,7 +8075,7 @@ function updateEntity(e,dt){
       e.ai.thinkT=e.side==="hunter"?0.28:0.32;
       if(e.side==="hunter")aiHunterThink(e);else aiSurvivorThink(e);
     }
-    if(e.ai.vaultT<=0&&e.stunT<=0){
+    if(e.ai.vaultT<=0&&e.stunT<=0&&(e.wipeT||0)<=0){
       if(e.side==="hunter")aiHunterAct(e,dt);else aiSurvivorAct(e,dt);
     }else e.speedNow=e.ai.vaultT>0?3:0;
   }
@@ -7803,6 +8203,28 @@ function poseEntity(e,dt){
     torso.rotation.x-=Math.sin(p*Math.PI)*0.3;
     torso.rotation.y=-Math.sin(p*Math.PI)*0.32;
   }
+  /* ---------- 擦刀後搖（3 秒）：企定垂頭喘氣，抹走武器上嘅血 ---------- */
+  if((e.wipeT||0)>0&&e.attackAnim<=0&&!e.carrying){
+    const rub=Math.sin(G.time*8.6+e.id);
+    const pant=Math.sin(G.time*5.4+e.id)*0.022;
+    torso.rotation.x=-0.24+pant;m.headG.rotation.x=-0.3+pant*1.6;
+    torso.position.y-=0.055-pant;
+    m.legL.hip.rotation.x=0.24;m.legL.knee.rotation.x=-0.34;
+    m.legR.hip.rotation.x=-0.2;m.legR.knee.rotation.x=-0.24;
+    if(e.def.id==="killer"){
+      /* 雙刀交叉互抹 */
+      m.armR.sh.rotation.set(0.78+rub*0.2,0,-0.62);m.armR.el.rotation.x=0.72;
+      m.armL.sh.rotation.set(0.78-rub*0.2,0,0.62);m.armL.el.rotation.x=0.72;
+    }else if(e.def.id==="lumber"){
+      /* 雙手低垂扶住電鋸，微微震 */
+      m.armR.sh.rotation.set(0.62+rub*0.03,0,-0.34);m.armR.el.rotation.x=0.42;
+      m.armL.sh.rotation.set(0.58-rub*0.03,0,0.4);m.armL.el.rotation.x=0.66;
+    }else{
+      /* 右手橫持武器喺身前，左手來回抹刀身 */
+      m.armR.sh.rotation.set(0.82,0,-0.58);m.armR.el.rotation.x=0.55;
+      m.armL.sh.rotation.set(0.98+rub*0.3,0,0.42);m.armL.el.rotation.x=0.95+rub*0.22;
+    }
+  }
   if(e.carrying){m.armR.sh.rotation.set(2.62,0,-0.18);m.armR.el.rotation.x=0.66;}
   /* 受傷跑：左手捂住傷口、身體微傾、跛行起伏 */
   if(e.state==="injured"&&e.side==="survivor"&&!e.channel&&e.ai.vaultT<=0){
@@ -7926,6 +8348,7 @@ function flashHit(){const f=$("hitflash");f.style.opacity="1";
   setTimeout(()=>f.style.opacity="0",130);}
 function findContextAction(p){
   if(!p||p.state==="escaped"||p.state==="dead"||p.ai.vaultT>0)return null;
+  if((p.wipeT||0)>0)return null;   /* 擦刀後搖：唔可以攻擊/抱人/互動 */
   if(p.locker)return{label:"離開櫃",kind:"exitLocker",hold:false,
     run:()=>exitLocker(p)};
   if(p.state==="carried")return{label:"連按掙扎！",kind:"struggle",hold:false,
@@ -7988,7 +8411,7 @@ function findContextAction(p){
   return{label:"攻擊",kind:"attack",hold:false,run:()=>hunterAttack(p)};
 }
 function findVaultAction(p){
-  if(!p||p.state==="downed"||p.state==="carried"||p.state==="hooked"||p.locker)return null;
+  if(!p||(p.wipeT||0)>0||p.state==="downed"||p.state==="carried"||p.state==="hooked"||p.locker)return null;
   const options=[];
   if(p.side==="survivor"){
     /* 未放低：放板；已放低：翻過木板（同第五人格一樣） */
@@ -8011,6 +8434,46 @@ function findVaultAction(p){
   }
   options.sort((a,b)=>a.d-b.d);
   return options[0]||null;
+}
+const ACTION_SHORT={attack:["攻擊","點擊"],pickup:["抱起","按住"],hook:["上吊","按住"],
+  breakPallet:["破板","按住"],damageGen:["破機","按住"],searchLocker:["搜櫃","點擊"],
+  decode:["修機","按住"],gate:["開門","按住"],rescue:["救援","按住"],heal:["治療","按住"],
+  locker:["躲櫃","點擊"],exitLocker:["出櫃","點擊"],struggle:["掙扎","連按"],
+  selfRescue:["自救","按住"],selfRecover:["自救","按住"],none:["去上吊架","紅色標記"]};
+function setCdSector(el,frac){
+  el.style.background=frac>0.001
+    ?"conic-gradient(rgba(6,6,10,.78) "+(frac*360)+"deg, transparent "+(frac*360)+"deg)"
+    :"none";
+}
+function updateActionBtn(p,ctx){
+  const btn=$("btnAction");
+  let label="互動",sub="—",frac=0,num="";
+  if((p.wipeT||0)>0){
+    label="擦刀";sub="冷卻中";frac=clamp(p.wipeT/HIT_RECOVERY,0,1);
+    num=String(Math.ceil(p.wipeT));
+  }else if(ctx&&ACTION_SHORT[ctx.kind]){
+    label=ACTION_SHORT[ctx.kind][0];sub=ACTION_SHORT[ctx.kind][1];
+    if(ctx.kind==="heal"&&ctx.label.indexOf("扶起")===0)label="扶起";
+    if(p.side==="hunter"&&ctx.kind==="attack"&&p.attackCd>0)
+      frac=clamp(p.attackCd/1.05,0,1);   /* 揮空後搖扇形 */
+  }else if(p.side==="hunter"){label="攻擊";sub="點擊";}
+  const key=label+"|"+sub;
+  if(btn.dataset.label!==key){btn.dataset.label=key;
+    $("actionLabel").textContent=label;$("actionSub").textContent=sub;}
+  btn.classList.toggle("cooling",frac>0.001);
+  btn.classList.toggle("dim",!ctx&&(p.wipeT||0)<=0&&p.side!=="hunter");
+  setCdSector($("actionCd"),frac);
+  $("actionCdNum").textContent=num;
+  /* 電腦版獵人：右下攻擊 CD 圓掣（手機用互動掣顯示，唔重複） */
+  const desk=$("attackCdHud");
+  if(p.side==="hunter"){
+    const dLabel=(p.wipeT||0)>0?"擦刀":"攻擊";
+    if(desk.dataset.label!==dLabel){desk.dataset.label=dLabel;
+      $("attackCdLabel").textContent=dLabel;}
+    desk.classList.toggle("cooling",frac>0.001);
+    setCdSector($("attackCdSector"),frac);
+    $("attackCdNum").textContent=num;
+  }
 }
 function updatePlayer(dt){
   const p=G.player;if(!p)return;
@@ -8040,6 +8503,9 @@ function updatePlayer(dt){
     const parts=vbLabel.split("|");
     vb.innerHTML=parts[0]+"<small>"+parts[1]+"</small>";}
   if(p.side==="hunter"&&!p.carrying&&!p.channel&&!promptText)promptText="互動：攻擊";
+  if((p.wipeT||0)>0)
+    promptText="擦拭武器中… 剩餘 "+p.wipeT.toFixed(1)+" 秒（停留原地）";
+  updateActionBtn(p,ctx);
   prompt.textContent=promptText;
   prompt.classList.toggle("hidden",!promptText);
   /* 互動執行 */
@@ -8063,7 +8529,7 @@ function updatePlayer(dt){
   mx+=input.joyX;mz+=-input.joyY;
   const mLen=Math.hypot(mx,mz);
   const canMove=p.state!=="carried"&&p.state!=="hooked"&&p.state!=="escaped"&&
-    p.state!=="dead"&&!p.locker&&p.ai.vaultT<=0&&p.stunT<=0;
+    p.state!=="dead"&&!p.locker&&p.ai.vaultT<=0&&p.stunT<=0&&(p.wipeT||0)<=0;
   if(canMove&&mLen>0.12){
     if(p.channel)cancelChannel(p);
     const sin=Math.sin(camYaw),cos=Math.cos(camYaw);
@@ -8134,6 +8600,9 @@ function updateMarkers(){
     label:"發電機 "+Math.round(g.progress*100)+"%",cls:""});});
   if(G.gensDone>=3)gates.forEach(g=>items.push({x:g.x,y:6.4,z:g.z,
     label:g.open?"大門（逃走）":"大門",cls:"gate"}));
+  if(G.playerSide==="survivor"&&G.hunter&&(G.hunter.wipeT||0)>0)
+    items.push({x:G.hunter.x,y:3.2,z:G.hunter.z,
+      label:"獵人擦刀中 "+Math.ceil(G.hunter.wipeT)+" 秒 — 快啲拉開距離！",cls:"danger"});
   G.survivors.forEach(s=>{
     if(s.state==="hooked")items.push({x:s.x,y:4.4,z:s.z,label:s.def.name+" 上吊中！",cls:"danger"});
     else if(s.state==="downed")items.push({x:s.x,y:1.6,z:s.z,label:s.def.name+" 倒地",cls:"danger"});
@@ -8422,7 +8891,8 @@ function charCard(def){
     ?[["速度",def.speed/1.15],["攻擊",(def.reach||2.15)/2.7],["威脅",def.id==="depressed"?1:0.78]]
     :[["速度",def.speed/1.2],["修機",(def.decode||1)/1.45],["生命",(def.hp||2)/3]];
   return '<button class="char-card'+(selectChar===def.id?" selected":"")+'" data-char="'+def.id+'">'+
-    '<div class="char-face">'+portraitSVG(def)+'</div>'+
+    '<div class="char-face">'+portraitSVG(def)+
+    '<span class="skill-orb" title="技能：'+def.skill+'">'+def.skill[0]+"</span></div>"+
     '<div class="char-name">'+def.name+'</div><div class="char-role">'+def.role+" ・ 技能："+def.skill+"</div>"+
     '<div class="char-desc">'+def.desc+"</div>"+
     stats.map(s=>'<div class="stat"><b>'+s[0]+'</b><div class="bar"><i style="width:'+
@@ -8439,6 +8909,12 @@ function renderSelect(){
       selectChar=el.getAttribute("data-char");AudioSys.resume();AudioSys.ui();
       renderSelect();
     });});
+  const sel=list.find(c=>c.id===selectChar)||list[0];
+  $("charDetail").innerHTML='<span class="skill-orb big">'+sel.skill[0]+"</span>"+
+    '<div class="cd-main"><div class="cd-name">'+sel.name+
+    ' <span class="cd-role">'+sel.role+'</span></div>'+
+    '<div class="cd-desc">'+sel.desc+"</div></div>"+
+    '<div class="cd-skill">技能「'+sel.skill+"」<small>冷卻 "+sel.skillCd+" 秒</small></div>";
   $("selectNote").textContent=selectSide==="survivor"
     ?"做逃生者：揀 1 名角色，同 3 名 AI 隊友修好 3 台發電機，開大門逃走。AI 會隨機抽一名精神病患追你哋。"
     :"做精神病患：揀 1 名獵人，追擊 4 名 AI 逃生者，抱起倒地者吊上上吊架，阻止佢哋逃走。";
@@ -8459,10 +8935,10 @@ function showInfo(kind){
     body.innerHTML='<div class="info-cols">'+
       '<div class="info-box"><h3>逃生者目標</h3><ul>'+
       "<li>修好 5 台發電機其中 3 台</li><li>去西門或東門輸入密碼開門</li>"+
-      "<li>由大門逃出精神病院</li><li>放木板砸暈獵人、翻過已放低嘅木板、翻窗、躲櫃拖時間</li>"+
+      "<li>由大門逃出精神病院</li><li>放木板砸暈獵人、翻過已放低嘅木板、翻窗、躲櫃拖時間</li><li>獵人擊中人之後要擦拭武器 3 秒停留原地，趁機拉開距離</li>"+
       "<li>隊友倒地要扶起，上吊要救援</li></ul></div>"+
       '<div class="info-box"><h3>精神病患目標</h3><ul>'+
-      "<li>攻擊逃生者令佢哋倒地</li><li>抱起倒地者，吊上上吊架</li>"+
+      "<li>攻擊逃生者令佢哋倒地</li><li>擊中後擦拭武器 3 秒，停留原地唔可以移動或再攻擊</li><li>抱起倒地者，吊上上吊架</li>"+
       "<li>阻止佢哋修機同開門</li><li>全部逃生者被淘汰就勝利</li></ul></div>"+
       '<div class="info-box"><h3>電腦操作</h3><ul>'+
       "<li><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 移動，滑鼠拖動視角</li>"+
@@ -8472,7 +8948,7 @@ function showInfo(kind){
       '<div class="info-box"><h3>手機操作</h3><ul>'+
       "<li>打橫手機遊玩，撳全螢幕按鈕最佳</li><li>左邊搖桿移動，右邊拖動視角</li>"+
       "<li>互動按鈕按住修機/救援</li><li>翻越按鈕放板/翻板/翻窗</li><li>獵人前方有紅光，睇紅光方向避開佢視線</li>"+
-      "<li>圓形按鈕係技能，紅色代表冷卻中</li></ul></div></div>";
+      "<li>圓形按鈕係技能，灰色扇形代表冷卻中</li><li>獵人攻擊掣會顯示擦刀 3 秒倒數</li></ul></div></div>";
   }
   showScreen("infoScreen");
 }
@@ -8633,7 +9109,8 @@ function snapshot(){
       mode:s.ai.mode,recoveries:s.ai.recoveries,hp:s.hp,stumble:Math.round((s.stumbleT||0)*100)/100})),
     hunter:G.hunter?{name:G.hunter.def.name,mode:G.hunter.ai.mode,
       x:Math.round(G.hunter.x*10)/10,z:Math.round(G.hunter.z*10)/10,
-      recoveries:G.hunter.ai.recoveries,carrying:!!G.hunter.carrying}:null,
+      recoveries:G.hunter.ai.recoveries,carrying:!!G.hunter.carrying,
+      wipeT:Math.round((G.hunter.wipeT||0)*100)/100}:null,
     stats:Object.assign({},G.stats),
   };
 }
@@ -8750,6 +9227,50 @@ window.__ESCAPE_TEST__={
     s.state="hooked";s.hook=hooks[0];hooks[0].occupiedBy=s;
     rescueSurvivor(s,s);
     return{afterStruggle,afterRescue:{state:s.state,hp:s.hp,stumble:s.stumbleT}};
+  },
+  wipeTest:()=>{
+    /* 玩家獵人：打倒人後 3 秒停留原地、唔可以攻擊/移動，之後恢復 */
+    startMatch("hunter","killer");G.phase="playing";
+    const h=G.hunter,s=G.survivors[0];
+    G.survivors.forEach((o,i)=>{if(o!==s){o.x=-27+i;o.z=-18;o.state="healthy";}});
+    h.x=0;h.z=0;h.heading=0;h.attackCd=0;h.wipeT=0;h.stunT=0;
+    s.x=0;s.z=1.6;s.hp=1;s.state="injured";s.invulnT=0;
+    const swung=hunterAttack(h);
+    for(let i=0;i<4;i++)updateEntity(h,1/20);       /* 0.2 秒：命中判定 */
+    const afterHit={swung,victimState:s.state,
+      wipeT:Math.round((h.wipeT||0)*100)/100,
+      x:Math.round(h.x*100)/100,z:Math.round(h.z*100)/100};
+    const attackDuringWipe=hunterAttack(h);
+    const skillDuringWipe=useSkill(h);
+    const speedDuringWipe=baseSpeed(h);
+    input.keys["KeyW"]=true;
+    for(let i=0;i<56;i++){updatePlayer(1/20);updateEntity(h,1/20);} /* 再 2.8 秒 */
+    input.keys["KeyW"]=false;
+    const stillWiping={wipeT:Math.round((h.wipeT||0)*100)/100,
+      x:Math.round(h.x*100)/100,z:Math.round(h.z*100)/100,
+      moved:Math.hypot(h.x-afterHit.x,h.z-afterHit.z)>0.01,
+      attack:hunterAttack(h)};
+    for(let i=0;i<10;i++)updateEntity(h,1/20);      /* 過埋 3 秒 */
+    const recovered={wipeT:Math.round((h.wipeT||0)*100)/100,
+      speed:Math.round(baseSpeed(h)*100)/100,attack:hunterAttack(h)};
+    /* AI 獵人：擊中後同樣企定 3 秒 */
+    startMatch("survivor","soldier");G.phase="playing";
+    const ah=G.hunter,as=G.survivors.find(o=>!o.isPlayer);
+    G.player.x=-27;G.player.z=-18;
+    ah.x=0;ah.z=0;ah.heading=0;ah.attackCd=0;ah.wipeT=0;ah.stunT=0;
+    as.x=0;as.z=1.6;as.hp=2;as.state="healthy";as.invulnT=0;as.skillCd=99;
+    hunterAttack(ah);
+    for(let i=0;i<4;i++)updateEntity(ah,1/20);
+    const aiAfterHit={victimState:as.state,
+      wipeT:Math.round((ah.wipeT||0)*100)/100,x:ah.x,z:ah.z};
+    for(let i=0;i<56;i++)updateEntity(ah,1/20);
+    const aiStill={wipeT:Math.round((ah.wipeT||0)*100)/100,
+      moved:Math.hypot(ah.x-aiAfterHit.x,ah.z-aiAfterHit.z)>0.01};
+    for(let i=0;i<10;i++)updateEntity(ah,1/20);
+    const aiRecovered={wipeT:Math.round((ah.wipeT||0)*100)/100,
+      speed:Math.round(baseSpeed(ah)*100)/100};
+    return{afterHit,attackDuringWipe,skillDuringWipe,speedDuringWipe,
+      stillWiping,recovered,aiAfterHit,aiStill,aiRecovered};
   },
   simulate:(seconds,side,charId)=>{
     startMatch(side||"survivor",charId||"soldier");
